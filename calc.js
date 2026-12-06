@@ -8,6 +8,22 @@
   const monthEnd = m => addDays(addMonths(m, 1), -1);
   const weekStart = d => { const w = new Date(d + 'T00:00:00Z').getUTCDay(); return addDays(d, -((w + 6) % 7)); };
 
+  // ISO 週次（與後台相同：以週四判定）
+  function week(d) {
+    const t = new Date(d + 'T00:00:00Z'); const th = new Date(t); th.setUTCDate(t.getUTCDate() + 3 - ((t.getUTCDay() + 6) % 7));
+    const j1 = new Date(Date.UTC(th.getUTCFullYear(), 0, 1));
+    return Math.ceil(((th - j1) / 86400000 + 1) / 7);
+  }
+  function shift(mode, d, dir) {
+    if (mode === 'month') return addMonths(d, dir);
+    return addDays(d, mode === 'week' ? 7 * dir : dir);
+  }
+  function label(mode, d) {
+    if (mode === 'week') { const f = weekStart(d), e = addDays(f, 6); return `W${String(week(d)).padStart(2, '0')}　${+f.slice(5, 7)}/${+f.slice(8)}～${+e.slice(5, 7)}/${+e.slice(8)}`; }
+    if (mode === 'month') return `${d.slice(0, 4)}年${+d.slice(5, 7)}月`;
+    return '';
+  }
+
   function range(mode, d) {
     if (mode === 'day') return { from: d, to: d };
     if (mode === 'week') { const f = weekStart(d); return { from: f, to: addDays(f, 6) }; }
@@ -56,45 +72,60 @@
     return { tc, hours, need, needTotal: total, recruit, recruitTotal: rTotal === null ? null : Math.ceil(rTotal - 1e-9) };
   }
 
-  function funnel(cands) {
+  const docsDone = c => c.doc_basic && c.doc_health && c.doc_bank;
+  // 已面試＝面試日已到；待繳＝錄取且三項資料未齊、尚未有結果；已加保＝任職同意書已簽署
+  function funnel(cands, today) {
     const c = cands.filter(x => !x.deleted);
     return {
-      booked: c.filter(x => x.interview_date).length,
-      attended: c.filter(x => x.attended === true).length,
+      interviewed: c.filter(x => x.interview_date && x.interview_date <= today).length,
       hired: c.filter(x => x.result === '錄取').length,
-      pending: c.filter(x => x.result === '錄取' && (!x.outcome || x.outcome === '處理中')).length,
-      insured: c.filter(x => x.outcome === '加保完成').length,
+      pending: c.filter(x => x.result === '錄取' && !docsDone(x) && (!x.outcome || x.outcome === '處理中')).length,
+      insured: c.filter(x => x.outcome === '任職同意書已簽署').length,
       noShow: c.filter(x => x.outcome === '未報到').length,
     };
   }
+  // 低工時保底：低工時中 2 人不扣
+  const lowDeduct = low => (low === null ? null : Math.max(0, low - 2));
+  const rate = (a, t) => (a === null || !t ? null : a / t);
 
-  // 單店一列
-  function storeRow(data, store, period, planMonth) {
-    const month = monthStart(period.to);
+  // 單店一列。useMonth＝使用月（計畫月＋2）
+  function storeRow(data, store, period, useMonth) {
+    const month = monthStart(period.to), t0 = today();
     const t = targetFor(data.targets, store.store, month);
     const a = actualFor(data.monthly, store.store, month);
     const ftT = t ? num(t.mgr_target) : null, ptT = t ? num(t.crew_target) : null;
     const ftA = a ? num(a.actual_mgr) : null, ptA = a ? num(a.actual_crew) : null;
     const low = a ? num(a.low_hour) : null;
-    const inPeriod = data.candidates.filter(c => c.store === store.store && c.entry_date >= period.from && c.entry_date <= period.to);
-    const plan = data.plans.find(p => p.store === store.store && p.target_month === planMonth) || null;
+    const ptNet = ptA === null ? null : ptA - (lowDeduct(low) || 0);
+    const mine = data.candidates.filter(c => c.store === store.store && !c.deleted);
+    const inPeriod = mine.filter(c => c.interview_date && c.interview_date >= period.from && c.interview_date <= period.to);
+    const plan = data.plans.find(p => p.store === store.store && p.target_month === useMonth) || null;
     const pc = planCalc(plan);
-    const forPlan = data.candidates.filter(c => c.store === store.store && c.plan_month === planMonth && !c.deleted);
-    const secured = forPlan.filter(c => c.result === '錄取' && c.outcome !== '未報到').length;
-    const ptGap = sub(ptA, ptT);
-    const needRecruit = pc && pc.recruitTotal !== null ? pc.recruitTotal : (ptGap === null ? null : Math.max(0, -ptGap));
+    const forUse = mine.filter(c => c.result === '錄取' && c.outcome !== '未報到' && c.start_date && monthStart(c.start_date) === useMonth);
+    const securedBy = k => forUse.filter(c => c.shift === k).length;
+    const ptGap = sub(ptNet, ptT);
+    const need = pc && pc.recruitTotal !== null ? pc.recruitTotal : (ptGap === null ? null : Math.max(0, -ptGap));
+    const am = pc && pc.recruit.am !== null ? Math.max(0, Math.ceil(pc.recruit.am - 1e-9) - securedBy('AM')) : null;
+    const pm = pc && pc.recruit.pm !== null ? Math.max(0, Math.ceil(pc.recruit.pm - 1e-9) - securedBy('PM')) : null;
+    const slT = t ? num(t.sl_target) : null, slA = a ? num(a.actual_sl) : null;
+    const trT = t ? num(t.trainer_target) : null, trA = a ? num(a.actual_trainer) : null;
+    const mm = data.monthly.find(m => m.store === store.store && m.month === month) || {};
+    const newN = sum([mm.new_pt, mm.new_ft]), resignN = sum([mm.resign_pt, mm.resign_ft]);
     return {
-      store, ftT, ftA, ftGap: sub(ftA, ftT), ptT, ptA, ptGap, ptNet: sub(ptA, low), low,
-      f: funnel(inPeriod), plan: pc, planSource: pc && pc.recruitTotal !== null ? '計畫表' : '配置缺口',
-      needRecruit, secured, remain: needRecruit === null ? null : Math.max(0, needRecruit - secured),
+      slT, slA, slGap: sub(slA, slT), slRate: rate(slA, slT), trT, trA, trRate: rate(trA, trT), newN, resignN,
+      store, ftT, ftA, ftGap: sub(ftA, ftT), ftRate: rate(ftA, ftT), ptT, ptA, low, ptNet, ptGap, ptRate: rate(ptNet, ptT),
+      f: funnel(inPeriod, t0), pendingNow: funnel(mine, t0).pending,
+      plan: pc, planSource: pc && pc.recruitTotal !== null ? '計畫表' : '配置缺口',
+      need, secured: forUse.length, remain: need === null ? null : Math.max(0, need - forUse.length), am, pm,
     };
   }
 
   function total(rows) {
-    const keys = ['ftT', 'ftA', 'ftGap', 'ptT', 'ptA', 'ptGap', 'ptNet', 'low', 'needRecruit', 'secured', 'remain'];
+    const keys = ['ftT', 'ftA', 'ftGap', 'ptT', 'ptA', 'low', 'ptNet', 'ptGap', 'need', 'secured', 'remain', 'am', 'pm', 'pendingNow', 'slT', 'slA', 'slGap', 'trT', 'trA', 'newN', 'resignN'];
     const o = { f: {} };
     for (const k of keys) o[k] = sum(rows.map(r => r[k]));
-    for (const k of ['booked', 'attended', 'hired', 'pending', 'insured', 'noShow']) o.f[k] = rows.reduce((s, r) => s + r.f[k], 0);
+    o.ftRate = rate(o.ftA, o.ftT); o.ptRate = rate(o.ptNet, o.ptT); o.slRate = rate(o.slA, o.slT); o.trRate = rate(o.trA, o.trT);
+    for (const k of ['interviewed', 'hired', 'pending', 'insured', 'noShow']) o.f[k] = rows.reduce((s, r) => s + r.f[k], 0);
     return o;
   }
 
@@ -104,5 +135,5 @@
     return Object.entries(m).sort((a, b) => b[1] - a[1]);
   }
 
-  window.RcCalc = { today, addDays, addMonths, monthStart, monthEnd, weekStart, range, planCalc, storeRow, total, funnel, breakdown, num };
+  window.RcCalc = { today, addDays, addMonths, monthStart, monthEnd, weekStart, week, shift, label, range, planCalc, storeRow, total, funnel, breakdown, num };
 })();

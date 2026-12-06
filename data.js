@@ -74,6 +74,13 @@
     demoSave(d);
   }
 
-  window.RcData = { live, login, load, saveCandidate, saveMonthly, savePlan, session: () => session,
+  async function bench(p) {
+    if (live) return rpc('rpc_rc_bench', { p_store: session.store, p_pin: session.pin, p: p || null });
+    const d = demoDb(); d.bench = d.bench || [];
+    if (p) { p.id = p.id || uuid(); d.bench = d.bench.filter(x => x.id !== p.id).concat(p.deleted ? [] : [p]); demoSave(d); }
+    return d.bench;
+  }
+
+  window.RcData = { bench, live, login, load, saveCandidate, saveMonthly, savePlan, session: () => session,
     logout: () => { session = null; }, resetDemo: () => localStorage.removeItem(LS) };
 })();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>中一區招募儀表板</title>
-<link rel="stylesheet" href="style.css?v=20261207b">
+<link rel="stylesheet" href="style.css?v=20261207q">
 </head>
 <body>
 <div id="login" class="login">
@@ -25,55 +25,61 @@
   </header>
   <nav class="tabs" id="tabs">
     <button data-tab="dash" class="on">儀表板</button>
-    <button data-tab="daily">每日填報</button>
+    <button data-tab="daily">面試登錄</button>
     <button data-tab="monthly">月填報</button>
     <button data-tab="plan">招募計畫</button>
+    <button data-tab="bench" id="benchTab" hidden>Bench 名單</button>
   </nav>
+  <div id="remind" class="remind"></div>
 
   <section id="tab-dash" class="tab">
     <div class="bar">
       <div class="seg" id="mode"><button data-m="day">日</button><button data-m="week">週</button><button data-m="month" class="on">月</button></div>
-      <input type="date" id="dashDate">
-      <label class="inline">計畫月<input type="month" id="planMonth"></label>
-      <select id="acFilter"><option value="">全部 AC</option></select>
+      <div class="dnav"><button type="button" class="btn sm" id="prevP">‹</button><span id="pLabel"></span><input type="date" id="dashDate"><button type="button" class="btn sm" id="nextP">›</button><button type="button" class="btn sm ghost" id="todayP">今天</button></div>
+      <div id="acFilter" class="chips"></div>
     </div>
     <p class="period" id="periodLabel"></p>
     <div class="kpis" id="kpis"></div>
     <div class="tablewrap"><table class="grid" id="dashTable"></table></div>
-    <div class="two">
-      <div class="card"><h3>通路</h3><table class="mini" id="byChannel"></table></div>
-      <div class="card"><h3>年齡層</h3><table class="mini" id="byAge"></table></div>
-    </div>
   </section>
 
   <section id="tab-daily" class="tab" hidden>
     <div class="bar">
-      <select id="dailyStore"></select>
-      <button class="btn primary" id="addCand">新增應徵者</button>
+      <div id="dailyStore" class="picker"></div>
+      <div class="seg" id="dMode"><button data-m="all" class="on">全部</button><button data-m="day">日</button><button data-m="week">週</button><button data-m="month">月</button></div>
+      <div class="dnav" id="dNav" hidden><button type="button" class="btn sm" id="dPrev">‹</button><span id="dLabel"></span><input type="date" id="dDate"><button type="button" class="btn sm" id="dNext">›</button><button type="button" class="btn sm ghost" id="dToday">今天</button></div>
+      <div class="rowfull"><button class="btn primary" id="addCand">新增面試</button></div>
     </div>
     <div class="tablewrap"><table class="grid" id="candTable"></table></div>
   </section>
 
   <section id="tab-monthly" class="tab" hidden>
-    <div class="bar"><select id="moStore"></select><input type="month" id="moMonth"></div>
+    <div class="bar"><div id="moStore" class="picker"></div><div id="moMonth" class="dnav"></div></div>
+    <div id="moStatus" class="status"></div>
     <form id="moForm" class="card form"></form>
   </section>
 
   <section id="tab-plan" class="tab" hidden>
-    <div class="bar"><select id="plStore"></select><label class="inline">計畫月<input type="month" id="plMonth"></label></div>
+    <div class="bar"><div id="plStore" class="picker"></div><div class="inline">計畫月<div id="plMonth" class="dnav"></div></div></div>
+    <div id="plStatus" class="status"></div>
     <p class="period" id="plTarget"></p>
     <form id="plForm" class="card form"></form>
     <div class="card" id="plResult"></div>
   </section>
 </div>
 
+<section id="tab-bench" class="tab" hidden>
+  <div class="bar"><div id="benchKind" class="chips"></div><button class="btn primary" id="addBench">新增</button></div>
+  <div class="tablewrap"><table class="grid" id="benchTable"></table></div>
+</section>
+<dialog id="benchDlg"><form id="benchForm" class="form" method="dialog"></form></dialog>
 <dialog id="candDlg"><form id="candForm" class="form" method="dialog"></form></dialog>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261207b"></script>
+<script src="config.js?v=20261207q"></script>
 <script>if(!window.RC_CONFIG.url)document.write('<script src="seed.js"><\/script>')</script>
-<script src="calc.js?v=20261207b"></script>
-<script src="data.js?v=20261207b"></script>
-<script src="app.js?v=20261207b"></script>
+<script src="calc.js?v=20261207q"></script>
+<script src="data.js?v=20261207q"></script>
+<script src="app.js?v=20261207q"></script>
 </body>
 </html>
