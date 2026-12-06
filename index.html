@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中一區招募儀表板</title>
+<link rel="stylesheet" href="style.css?v=20261207b">
+</head>
+<body>
+<div id="login" class="login">
+  <form id="loginForm" class="card login-card">
+    <h1>中一區招募</h1>
+    <label>店號<input id="lgStore" autocomplete="username" placeholder="例如 587，區主管填 ADMIN" required></label>
+    <label>密碼<input id="lgPin" type="password" autocomplete="current-password" required></label>
+    <button type="submit" class="btn primary">登入</button>
+    <p id="lgMsg" class="msg"></p>
+    <p id="demoNote" class="demo" hidden>示範模式：資料只存在這台電腦的瀏覽器</p>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header class="top">
+    <h1>中一區招募</h1>
+    <div class="who"><span id="whoName"></span><button id="logout" class="btn ghost sm">登出</button></div>
+  </header>
+  <nav class="tabs" id="tabs">
+    <button data-tab="dash" class="on">儀表板</button>
+    <button data-tab="daily">每日填報</button>
+    <button data-tab="monthly">月填報</button>
+    <button data-tab="plan">招募計畫</button>
+  </nav>
+
+  <section id="tab-dash" class="tab">
+    <div class="bar">
+      <div class="seg" id="mode"><button data-m="day">日</button><button data-m="week">週</button><button data-m="month" class="on">月</button></div>
+      <input type="date" id="dashDate">
+      <label class="inline">計畫月<input type="month" id="planMonth"></label>
+      <select id="acFilter"><option value="">全部 AC</option></select>
+    </div>
+    <p class="period" id="periodLabel"></p>
+    <div class="kpis" id="kpis"></div>
+    <div class="tablewrap"><table class="grid" id="dashTable"></table></div>
+    <div class="two">
+      <div class="card"><h3>通路</h3><table class="mini" id="byChannel"></table></div>
+      <div class="card"><h3>年齡層</h3><table class="mini" id="byAge"></table></div>
+    </div>
+  </section>
+
+  <section id="tab-daily" class="tab" hidden>
+    <div class="bar">
+      <select id="dailyStore"></select>
+      <button class="btn primary" id="addCand">新增應徵者</button>
+    </div>
+    <div class="tablewrap"><table class="grid" id="candTable"></table></div>
+  </section>
+
+  <section id="tab-monthly" class="tab" hidden>
+    <div class="bar"><select id="moStore"></select><input type="month" id="moMonth"></div>
+    <form id="moForm" class="card form"></form>
+  </section>
+
+  <section id="tab-plan" class="tab" hidden>
+    <div class="bar"><select id="plStore"></select><label class="inline">計畫月<input type="month" id="plMonth"></label></div>
+    <p class="period" id="plTarget"></p>
+    <form id="plForm" class="card form"></form>
+    <div class="card" id="plResult"></div>
+  </section>
+</div>
+
+<dialog id="candDlg"><form id="candForm" class="form" method="dialog"></form></dialog>
+<div id="toast" class="toast" hidden></div>
+
+<script src="config.js?v=20261207b"></script>
+<script>if(!window.RC_CONFIG.url)document.write('<script src="seed.js"><\/script>')</script>
+<script src="calc.js?v=20261207b"></script>
+<script src="data.js?v=20261207b"></script>
+<script src="app.js?v=20261207b"></script>
+</body>
+</html>
