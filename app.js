@@ -127,9 +127,14 @@
     if (data.stores.length < 2) { box.innerHTML = ''; return; }
     const done = data.stores.filter(isDone), todo = data.stores.filter(s => !isDone(s));
     const names = list => list.map(s => `<button type="button" data-st="${esc(s.store)}">${esc(s.name)}</button>`).join('');
-    box.innerHTML = `<div class="st todo"><b>未填寫 ${todo.length}</b>${names(todo) || '<span>—</span>'}</div>`
-      + `<div class="st done"><b>已填寫 ${done.length}</b>${names(done) || '<span>—</span>'}</div>`;
-    box.onclick = e => { const b = e.target.closest('[data-st]'); if (b) $(pickerId).selectStore(b.dataset.st); };
+    // 預設收合，只顯示家數；點了才展開店名
+    const open = box.dataset.open || '';
+    const row = (cls, key, label, list) => `<div class="st ${cls}"><button type="button" class="sthead" data-k="${key}"><b>${label} ${list.length} 家</b><span>${list.length ? (open === key ? '收合' : '看名單') : ''}</span></button>${open === key && list.length ? `<div class="stlist">${names(list)}</div>` : ''}</div>`;
+    box.innerHTML = row('todo', 'todo', '未填', todo) + row('done', 'done', '已填', done);
+    box.onclick = e => {
+      const h = e.target.closest('.sthead'); if (h) { box.dataset.open = open === h.dataset.k ? '' : h.dataset.k; renderStatus(boxId, pickerId, isDone); return; }
+      const b = e.target.closest('[data-st]'); if (b) { box.dataset.open = ''; $(pickerId).selectStore(b.dataset.st); }
+    };
   }
 
   // ---------- 填寫提醒 ----------
@@ -306,6 +311,9 @@
         outcome_date: v.outcome && v.outcome !== '處理中' ? (c.outcome === v.outcome && c.outcome_date ? c.outcome_date : t) : null,
       });
       for (const k of ['shift', 'phone', 'interview_date', 'start_date', 'note']) if (row[k] === '') row[k] = null;
+      const ph = (row.phone || '').replace(/\D/g, '');
+      const dup = ph && data.candidates.find(x => !x.deleted && x.id !== row.id && x.store === row.store && (x.phone || '').replace(/\D/g, '') === ph);
+      if (dup && !confirm(`這個電話已經登錄過：${dup.name || '—'}（面試 ${dup.interview_date || '—'}）\n確定還要再存一筆？`)) return;
       await save(() => D.saveCandidate(row), '已儲存');
       $('candDlg').close();
     };
