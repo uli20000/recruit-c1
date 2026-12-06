@@ -217,6 +217,22 @@
     }
     if (rows.length > 1) body += line('中一區合計', all, 'tot');
     $('dashTable').innerHTML = head + '<tbody>' + body + '</tbody>';
+    // 手機：一店一張卡，不用左右滑
+    const cell = (n, v, neg) => `<div><b class="${neg ? 'neg' : ''}">${v}</b><span>${n}</span></div>`;
+    const card = (title, sub, r, cls) => `<article class="scard ${cls || ''}"><header><div><h4>${title}</h4>${sub ? `<small>${sub}</small>` : ''}</div>
+      <div class="big ${r.remain > 0 ? 'neg' : ''}"><b>${fmt(r.remain)}</b><span>還差</span></div></header>
+      <div class="sgrid">${cell('早班', fmt(r.am), r.am > 0)}${cell('晚班', fmt(r.pm), r.pm > 0)}${cell('已錄取', fmt(r.secured))}${cell('已面試', fmt(r.f.interviewed))}
+      ${cell('待繳', fmt(r.pendingNow))}${cell('已加保', fmt(r.f.insured))}${cell('新進', fmt(r.newN))}${cell('離職', fmt(r.resignN))}
+      ${cell('PT 配置', pct(r.ptRate), r.ptRate !== null && r.ptRate < 1)}${cell('組長', pct(r.slRate), r.slRate !== null && r.slRate < 1)}${cell('訓練員', pct(r.trRate), r.trRate !== null && r.trRate < 1)}${cell('FT', pct(r.ftRate), r.ftRate !== null && r.ftRate < 1)}</div></article>`;
+    let cards = '';
+    for (const a of acs) {
+      const g = rows.filter(r => r.store.ac === a);
+      if (acs.length > 1) cards += `<h3 class="cgrp">${esc(a)}</h3>`;
+      cards += g.map(r => card(esc(r.store.name), `${esc(r.store.store)}${r.planSource === '計畫表' ? '　計畫表' : ''}`, r)).join('');
+      if (acs.length > 1) cards += card(esc(a) + ' 小計', '', C.total(g), 'sub');
+    }
+    if (rows.length > 1) cards += card('中一區合計', '', all, 'tot');
+    $('dashCards').innerHTML = cards;
   }
 
   // ---------- 每日面試登錄 ----------
@@ -244,7 +260,12 @@
       <td>${esc(shiftName(c.shift))}</td><td>${esc(c.result || '—')}</td><td>${esc(c.start_date || '—')}</td><td>${docMark(c)}</td>
       <td>${esc(c.outcome || '—')}</td><td><button class="btn ghost sm" data-edit="${esc(c.id)}">編輯</button></td></tr>`).join('')
       : '<tr><td colspan="10" class="empty">尚無資料</td></tr>') + '</tbody>';
+    $('candCards').innerHTML = list.length ? list.map(c => `<article class="scard ccard" data-edit="${esc(c.id)}"><header><div><h4>${esc(c.name || '—')}</h4><small>${esc(c.phone || '')}</small></div>
+      <div class="tag ${c.result === '錄取' ? 'ok' : ''}">${esc(c.result || '未定')}</div></header>
+      <div class="kv"><span>面試 ${esc(c.interview_date || '—')}</span><span>${esc(c.emp_type)}　${esc(shiftName(c.shift))}</span><span>生效 ${esc(c.start_date || '—')}</span>
+      <span>資料 ${docMark(c)}</span><span>${esc(c.outcome || '—')}</span></div></article>`).join('') : '<p class="empty">尚無資料</p>';
   }
+  $('candCards').addEventListener('click', e => { const b = e.target.closest('[data-edit]'); if (b) openCand(data.candidates.find(c => c.id === b.dataset.edit)); });
   $('candTable').addEventListener('click', e => { const b = e.target.closest('[data-edit]'); if (b) openCand(data.candidates.find(c => c.id === b.dataset.edit)); });
   $('addCand').addEventListener('click', () => openCand(null));
 
