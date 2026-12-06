@@ -141,11 +141,10 @@
     const noPl = ids.filter(id => !data.plans.some(p => p.store === id && p.plan_month === next)).length;
     const item = (label, due, dueDay, missing) => {
       const done = missing === 0, late = !done && day > dueDay;
-      const st = done ? '已完成' : late ? (one ? '已逾期' : `${missing} 家逾期`) : (one ? '未填' : `${missing} 家未填`);
-      return `<span class="${done ? 'ok' : late ? 'late' : 'todo'}">${label}｜${due} 前｜${st}</span>`;
+      const st = done ? '✓' : late ? (one ? '逾期' : `${missing} 家逾期`) : (one ? `${due} 前` : `${missing} 家未填　${due} 前`);
+      return `<span class="${done ? 'ok' : late ? 'late' : 'todo'}">${label}　${st}</span>`;
     };
-    $('remind').innerHTML = item(`${ym(last)} 月填報`, `${cm}/5`, 5, noMo) + item(`${ym(next)} 招募計畫`, `${cm}/20`, 20, noPl)
-      + '<span>面試登錄｜每天</span><span>新人資料｜每週</span>';
+    $('remind').innerHTML = item(`${+last.slice(5, 7)}月填報`, `${cm}/5`, 5, noMo) + item(`${+next.slice(5, 7)}月計畫`, `${cm}/20`, 20, noPl);
   }
 
   // ---------- Bench 名單（區主管） ----------
