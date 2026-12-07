@@ -295,3 +295,7 @@ dialog{width:min(780px,96vw);padding:24px}
 }
 @media (max-width:1360px){.grid th,.grid td{font-size:14px;padding:7px 4px}.grid thead th{font-size:12px}}
 @media (max-width:1150px){.grid th,.grid td{font-size:13px;padding:6px 3px}.grid .l{min-width:84px}}
+/* 登入頁固定一頁，不上下滑（2026-12-07） */
+.login{position:fixed;inset:0;min-height:0;overflow:auto;overscroll-behavior:none;padding:16px}
+html:has(#login:not([hidden])),body:has(#login:not([hidden])){overflow:hidden;overscroll-behavior:none}
+@media (max-height:640px) and (min-width:761px){.login-card{padding:24px 32px 18px;gap:12px}.lg-head{margin-bottom:2px}.lg-mark{width:36px;height:36px}}
