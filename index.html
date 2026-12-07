@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>中一區招募儀表板</title>
-<link rel="stylesheet" href="style.css?v=20261207x">
+<link rel="stylesheet" href="style.css?v=20261207z">
 </head>
 <body>
 <div id="login" class="login">
   <form id="loginForm" class="card login-card">
-    <h1>中一區招募</h1>
-    <label>店號<input id="lgStore" autocomplete="username" required></label>
+    <div class="lg-head"><span class="lg-mark"></span><h1>中一區招募</h1><p>招募儀表板</p></div>
+    <label>店號<input id="lgStore" autocomplete="username" autocapitalize="characters" spellcheck="false" required></label>
     <label>密碼<input id="lgPin" type="password" autocomplete="current-password" required></label>
-    <button type="submit" class="btn primary">登入</button>
+    <button type="submit" class="btn primary lg-btn">登入</button>
     <p id="lgMsg" class="msg"></p>
     <p id="demoNote" class="demo" hidden>示範模式：資料只存在這台電腦的瀏覽器</p>
   </form>
@@ -78,10 +78,10 @@
 <dialog id="candDlg"><form id="candForm" class="form" method="dialog"></form></dialog>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261207x"></script>
+<script src="config.js?v=20261207z"></script>
 <script>if(!window.RC_CONFIG.url)document.write('<script src="seed.js"><\/script>')</script>
-<script src="calc.js?v=20261207x"></script>
-<script src="data.js?v=20261207x"></script>
-<script src="app.js?v=20261207x"></script>
+<script src="calc.js?v=20261207z"></script>
+<script src="data.js?v=20261207z"></script>
+<script src="app.js?v=20261207z"></script>
 </body>
 </html>
