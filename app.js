@@ -9,7 +9,7 @@
   const td = v => `<td class="num">${fmt(v)}</td>`;
   const ym = d => d.slice(0, 7);
 
-  const CHANNELS = ['104', '1111', '小雞上工', '門市海報', '員工介紹', 'LINE', '其他'];
+  const SOURCES = [['主動應徵', '主動應徵'], ['人力銀行配對', '人力銀行配對'], ['搜尋履歷', '搜尋履歷'], ['員工介紹/店頭海報', '員工介紹／店頭海報'], ['小雞上工APP', '小雞上工APP']];
   const AGES = ['16-19', '20-29', '30-44', '45-54', '55+'];
   const SHIFTS = [['OP', '開店'], ['D', '中班'], ['N', '晚班'], ['CL', '打烊']];
   let data = null, mode = 'month';
@@ -253,23 +253,43 @@
   $('dPrev').onclick = () => dMove(-1); $('dNext').onclick = () => dMove(1); $('dToday').onclick = () => dMove(0);
   $('dDate').addEventListener('change', renderDaily);
   function renderDaily() {
+    renderWeekly();
     const s = pick('dailyStore');
     const d = $('dDate').value || C.today(), p = dMode === 'all' ? null : C.range(dMode, d);
     $('dNav').hidden = !p; $('dDate').hidden = dMode !== 'day'; $('dLabel').hidden = dMode === 'day'; $('dLabel').textContent = p ? C.label(dMode, d) : '';
     const inP = c => { const x = c.interview_date || c.entry_date; return !p || (x && x >= p.from && x <= p.to); };
     const list = data.candidates.filter(c => c.store === s && !c.deleted && inP(c))
       .sort((a, b) => ((a.interview_date || a.entry_date) < (b.interview_date || b.entry_date) ? 1 : -1));
-    const head = '<thead><tr><th class="l">姓名</th><th>電話</th><th>面試日</th><th>類別</th><th>班別</th><th>錄取</th><th>生效日</th><th>基本／體檢／銀行</th><th>後續</th><th></th></tr></thead>';
+    const head = '<thead><tr><th class="l">姓名</th><th>電話</th><th>面試日</th><th>類別</th><th>班別</th><th>來源</th><th>錄取</th><th>生效日</th><th>基本／體檢／銀行</th><th>後續</th><th></th></tr></thead>';
     $('candTable').innerHTML = head + '<tbody>' + (list.length ? list.map(c => `<tr>
       <td class="l">${esc(c.name || '—')}</td><td>${esc(c.phone || '—')}</td><td>${esc(c.interview_date || '—')}</td><td>${esc(c.emp_type)}</td>
-      <td>${esc(shiftName(c.shift))}</td><td>${esc(c.result || '—')}</td><td>${esc(c.start_date || '—')}</td><td>${docMark(c)}</td>
+      <td>${esc(shiftName(c.shift))}</td><td>${esc(c.channel || '—')}${c.foreign_student ? '・外籍生' : ''}</td><td>${esc(c.result || '—')}</td><td>${esc(c.start_date || '—')}</td><td>${docMark(c)}</td>
       <td>${esc(c.outcome || '—')}</td><td><button class="btn ghost sm" data-edit="${esc(c.id)}">編輯</button></td></tr>`).join('')
-      : '<tr><td colspan="10" class="empty">尚無資料</td></tr>') + '</tbody>';
+      : '<tr><td colspan="11" class="empty">尚無資料</td></tr>') + '</tbody>';
     $('candCards').innerHTML = list.length ? list.map(c => `<article class="scard ccard" data-edit="${esc(c.id)}"><header><div><h4>${esc(c.name || '—')}</h4><small>${esc(c.phone || '')}</small></div>
       <div class="tag ${c.result === '錄取' ? 'ok' : ''}">${esc(c.result || '未定')}</div></header>
       <div class="kv"><span>面試 ${esc(c.interview_date || '—')}</span><span>${esc(c.emp_type)}　${esc(shiftName(c.shift))}</span><span>生效 ${esc(c.start_date || '—')}</span>
-      <span>資料 ${docMark(c)}</span><span>${esc(c.outcome || '—')}</span></div></article>`).join('') : '<p class="empty">尚無資料</p>';
+      <span>${esc(c.channel || '來源未填')}${c.foreign_student ? '・外籍生' : ''}</span><span>資料 ${docMark(c)}</span><span>${esc(c.outcome || '—')}</span></div></article>`).join('') : '<p class="empty">尚無資料</p>';
   }
+  // 每週回饋：本週離職人數（每店每週一筆）
+  let wkWeek = null;
+  function renderWeekly() {
+    const s = pick('dailyStore'); if (!s) return;
+    if (!wkWeek) wkWeek = C.weekStart(C.today());
+    const min = C.weekStart(C.addMonths(C.today(), -3)), max = C.weekStart(C.today());
+    const cur = (data.weekly || []).find(w => w.store === s && w.week_start === wkWeek);
+    const done = cur && cur.resign !== null && cur.resign !== undefined;
+    $('wkBox').innerHTML = `<h3>每週回饋<span class="tag ${done ? 'ok' : ''}">${done ? '已填' : '未填'}</span></h3>
+      <div class="wkrow"><div class="dnav"><button type="button" class="btn sm" data-w="-1" ${wkWeek <= min ? 'disabled' : ''}>‹</button><span>${C.label('week', wkWeek)}</span><button type="button" class="btn sm" data-w="1" ${wkWeek >= max ? 'disabled' : ''}>›</button></div>
+      <div class="stepper"><span>離職人數</span><button type="button" class="btn" data-s="-1">−</button><b id="wkNum">${done ? cur.resign : 0}</b><button type="button" class="btn" data-s="1">＋</button>
+      <button type="button" class="btn primary" id="wkSave">儲存</button></div></div>`;
+  }
+  $('wkBox').addEventListener('click', e => {
+    const w = e.target.closest('[data-w]'), st = e.target.closest('[data-s]');
+    if (w && !w.disabled) { wkWeek = C.addDays(wkWeek, 7 * w.dataset.w); renderWeekly(); }
+    else if (st) { const n = $('wkNum'); n.textContent = Math.max(0, Math.min(99, +n.textContent + +st.dataset.s)); }
+    else if (e.target.id === 'wkSave') save(() => D.saveWeekly({ store: pick('dailyStore'), week_start: wkWeek, resign: +$('wkNum').textContent }), '每週回饋已儲存');
+  });
   $('candCards').addEventListener('click', e => { const b = e.target.closest('[data-edit]'); if (b) openCand(data.candidates.find(c => c.id === b.dataset.edit)); });
   $('candTable').addEventListener('click', e => { const b = e.target.closest('[data-edit]'); if (b) openCand(data.candidates.find(c => c.id === b.dataset.edit)); });
   $('addCand').addEventListener('click', () => openCand(null));
@@ -294,6 +314,8 @@
       <label>PT／FT${chips('emp_type', ['PT', 'FT'], c.emp_type)}</label>
       <label>班別${chips('shift', SH2, c.shift, true)}</label>
       <label>是否錄取${chips('result', ['錄取', '不錄取'], c.result, true)}</label>
+      <label class="wide">履歷來源${chips('channel', SOURCES, c.channel)}</label>
+      <label>外籍生${toggle('foreign_student', '是外籍生', c.foreign_student)}</label>
       <label>預定生效日<input type="date" name="start_date" value="${esc(c.start_date || '')}"></label>
       <label class="wide">新人資料（每週追蹤）<span class="docs">${toggle('doc_basic', '基本資料', c.doc_basic)}${toggle('doc_health', '體檢資料', c.doc_health)}${toggle('doc_bank', '銀行資料', c.doc_bank)}</span></label>
       <label class="wide">後續結果${chips('outcome', ['處理中', '任職同意書已簽署', '未報到'], c.outcome || '處理中')}<small class="hint" id="signHint">三項資料都完成才能點「任職同意書已簽署」</small></label>
@@ -304,7 +326,9 @@
     f.onsubmit = async e => {
       e.preventDefault();
       const v = Object.fromEntries(new FormData(f));
+      if (!v.channel) { toast('請點選履歷來源'); return; }
       const row = Object.assign({}, c, v, {
+        foreign_student: v.foreign_student === 'true',
         role: v.emp_type === 'FT' ? 'MGR' : 'Crew',
         plan_month: C.monthStart(v.start_date || C.addMonths(v.interview_date || t, 1)),
         doc_basic: v.doc_basic === 'true', doc_health: v.doc_health === 'true', doc_bank: v.doc_bank === 'true',
@@ -413,38 +437,43 @@
 
   // ---------- 每週匯出（給 RGM 的招募進度回饋） ----------
   const EX_AC = ['Chance', 'Renee', 'Abby', 'Avery', 'Jewel']; // 振和、瑞雯、佩芬、嘉文、靜琪
+  const EX_NAME = { Abby: '佩芬' };
   const EX_COLS = [
-    ['src_apply', '主動應徵', 'res', 1], ['src_bank', '人力銀行<br>配對履歷', 'res', 1], ['src_search', '搜尋履歷', 'res', 1],
-    ['src_refer', '員工介紹<br>店頭海報', 'res', 1], ['src_app', '小雞上工<br>APP', 'res', 1], ['src_foreign', '外籍生<br>履歷', 'resf', 1],
-    ['interview', '當週實際<br>面試人數', 'iv', 0], ['hired', '當週實際<br>錄取人數', 'iv', 0], ['hired_foreign', '外籍生<br>錄取人數', 'ivf', 1],
-    ['resign', '離職人數', 'trk', 1],
+    ['src_apply', '主動應徵', 'res'], ['src_bank', '人力銀行<br>配對履歷', 'res'], ['src_search', '搜尋履歷', 'res'],
+    ['src_refer', '員工介紹<br>店頭海報', 'res'], ['src_app', '小雞上工<br>APP', 'res'], ['src_foreign', '外籍生<br>履歷', 'f'],
+    ['interview', '當週實際<br>面試人數', 'iv'], ['hired', '當週實際<br>錄取人數', 'iv'], ['hired_foreign', '外籍生<br>錄取人數', 'f'],
+    ['resign', '離職人數', 'y'],
   ];
+  const EX_SRC = { src_apply: '主動應徵', src_bank: '人力銀行配對', src_search: '搜尋履歷', src_refer: '員工介紹/店頭海報', src_app: '小雞上工APP' };
   let exWeek = null;
-  const exKey = w => 'rc-export-' + w;
-  const exManual = w => { try { return JSON.parse(localStorage.getItem(exKey(w))) || {}; } catch (e) { return {}; } };
   const md = d => `${+d.slice(5, 7)}/${+d.slice(8)}`;
   function exRows() {
-    const p = C.range('week', exWeek), man = exManual(exWeek);
+    const p = C.range('week', exWeek);
     const areas = [...new Set(EX_AC.concat(data.stores.map(s => s.ac).filter(Boolean)))].filter(a => data.stores.some(s => s.ac === a));
+    let filled = 0;
     const rows = areas.map(ac => {
       const st = data.stores.filter(s => s.ac === ac).map(s => s.store);
       const rgm = (data.stores.find(s => s.ac === ac) || {}).rgm || ac;
-      const iv = data.candidates.filter(c => st.includes(c.store) && c.interview_date && c.interview_date >= p.from && c.interview_date <= p.to);
-      const r = { ac, label: (rgm.length === 3 ? rgm.slice(1) : rgm) + '區', interview: iv.length, hired: iv.filter(c => c.result === '錄取').length };
-      for (const [k, , , m] of EX_COLS) if (m) { const v = (man[ac] || {})[k]; r[k] = v === undefined || v === '' ? null : Number(v); }
+      const iv = data.candidates.filter(c => !c.deleted && st.includes(c.store) && c.interview_date && c.interview_date >= p.from && c.interview_date <= p.to);
+      const wk = (data.weekly || []).filter(w => st.includes(w.store) && w.week_start === p.from && w.resign !== null && w.resign !== undefined);
+      filled += wk.length;
+      const r = { ac, label: (EX_NAME[ac] || (rgm.length === 3 ? rgm.slice(1) : rgm)) + '區', interview: iv.length, hired: iv.filter(c => c.result === '錄取').length,
+        src_foreign: iv.filter(c => c.foreign_student).length, hired_foreign: iv.filter(c => c.foreign_student && c.result === '錄取').length,
+        resign: wk.length ? wk.reduce((a, w) => a + Number(w.resign), 0) : null };
+      for (const k in EX_SRC) r[k] = iv.filter(c => c.channel === EX_SRC[k]).length;
       return r;
     });
     const tot = { label: '合計' };
     for (const [k] of EX_COLS) { const v = rows.map(r => r[k]).filter(x => x !== null); tot[k] = v.length ? v.reduce((a, b) => a + b, 0) : null; }
-    return { p, rows, tot };
+    return { p, rows, tot, filled, nStores: data.stores.length };
   }
   const exHead = p => `${p.from.slice(5, 7)}${p.from.slice(8)}–${p.to.slice(5, 7)}${p.to.slice(8)}`;
   // 郵件用：全部 inline 樣式，貼到 Outlook／Gmail 保留顏色
   function exMailHtml() {
-    const { p, rows, tot } = exRows();
+    const x = exRows(), { p, rows, tot } = x;
     const bd = 'border:1px solid #999;padding:4px 10px;text-align:center;font-family:PingFang TC,Microsoft JhengHei,sans-serif;font-size:15px;';
-    const bg = { res: '#fff', resf: '#e2efda', iv: '#fff', ivf: '#e2efda', trk: '#ffff00' };
-    const v = x => (x === null ? '' : x);
+    const bg = { res: '#fff', f: '#e2efda', iv: '#fff', y: '#ffff00' };
+    const v = n => (n === null ? '' : n);
     const head = `<tr><th rowspan="2" style="${bd}background:#c5d9ef">${exHead(p)}</th><th colspan="6" style="${bd}background:#f8cbd3;color:#c00000">履歷數</th>`
       + `<th colspan="3" style="${bd}background:#d9dde4">面試/錄取紀錄</th><th style="${bd}background:#d4e8c4">追蹤</th></tr>`
       + `<tr>${EX_COLS.map(c => `<th style="${bd}background:${bg[c[2]]}">${c[1]}</th>`).join('')}</tr>`;
@@ -452,32 +481,23 @@
       + `<tr><td style="${bd}font-weight:bold;color:#c00000">合計</td>${EX_COLS.map(c => `<td style="${bd}font-weight:bold;color:#c00000">${v(tot[c[0]])}</td>`).join('')}</tr>`;
     const intro = `<p style="font-size:16px">Dear RGM</p><p style="font-size:16px"><b>${md(p.from)}–${md(p.to)}招募進度回饋如下:</b></p>`
       + `<ol style="font-size:16px"><li>中一區本週錄取人數${v(tot.hired)}人，離職人數${tot.resign === null ? '＿' : tot.resign}人</li><li>為確保各位努力面試及錄取名單順利加保，請AC協助追蹤錄取人員報到進度</li></ol>`;
-    return { intro, table: `<table style="border-collapse:collapse">${head}${body}</table>`, rows, tot, p };
+    return Object.assign(x, { intro, table: `<table style="border-collapse:collapse">${head}${body}</table>` });
   }
   function renderExport() {
     if (!exWeek) exWeek = C.weekStart(C.addDays(C.today(), -7));
     const nav = $('exWeek'), min = C.weekStart(C.addMonths(C.today(), -3)), max = C.weekStart(C.today());
     nav.innerHTML = `<button type="button" class="btn sm" data-d="-1" ${exWeek <= min ? 'disabled' : ''}>‹</button><span>${C.label('week', exWeek)}</span><button type="button" class="btn sm" data-d="1" ${exWeek >= max ? 'disabled' : ''}>›</button>`;
     const m = exMailHtml();
+    $('exNote').textContent = `全部從面試登錄與每週回饋自動算（依面試日期）。離職人數已回饋 ${m.filled}／${m.nStores} 家`;
     $('exMail').innerHTML = m.intro;
-    const cls = { res: 'm', resf: 'm f', iv: 'auto', ivf: 'm f', trk: 'm y' };
     $('exTable').innerHTML = `<thead><tr><th rowspan="2" class="l">${exHead(m.p)}</th><th colspan="6" class="hres">履歷數</th><th colspan="3" class="hiv">面試/錄取紀錄</th><th class="htrk">追蹤</th></tr>`
-      + `<tr>${EX_COLS.map(c => `<th class="${cls[c[2]]}">${c[1]}</th>`).join('')}</tr></thead><tbody>`
-      + m.rows.map(r => `<tr><td class="l"><b>${esc(r.label)}</b></td>${EX_COLS.map(c => c[3]
-        ? `<td class="num ${cls[c[2]]}"><input inputmode="numeric" data-ac="${esc(r.ac)}" data-k="${c[0]}" value="${r[c[0]] === null ? '' : r[c[0]]}"></td>`
-        : `<td class="num auto">${r[c[0]]}</td>`).join('')}</tr>`).join('')
+      + `<tr>${EX_COLS.map(c => `<th class="${c[2]}">${c[1]}</th>`).join('')}</tr></thead><tbody>`
+      + m.rows.map(r => `<tr><td class="l"><b>${esc(r.label)}</b></td>${EX_COLS.map(c => `<td class="num ${c[2]}">${r[c[0]] === null ? '—' : r[c[0]]}</td>`).join('')}</tr>`).join('')
       + `<tr class="tot"><td class="l">合計</td>${EX_COLS.map(c => `<td class="num">${m.tot[c[0]] === null ? '—' : m.tot[c[0]]}</td>`).join('')}</tr></tbody>`;
   }
   $('exWeek').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b || b.disabled) return; exWeek = C.addDays(exWeek, 7 * b.dataset.d); renderExport(); });
   $('exThis').onclick = () => { exWeek = C.weekStart(C.today()); renderExport(); };
   $('exLast').onclick = () => { exWeek = C.weekStart(C.addDays(C.today(), -7)); renderExport(); };
-  $('exTable').addEventListener('change', e => {
-    const i = e.target.closest('input'); if (!i) return;
-    const man = exManual(exWeek); man[i.dataset.ac] = man[i.dataset.ac] || {};
-    const v = i.value.replace(/[^\d]/g, ''); man[i.dataset.ac][i.dataset.k] = v;
-    localStorage.setItem(exKey(exWeek), JSON.stringify(man)); renderExport();
-  });
-  $('exClear').onclick = () => { if (confirm('清空這一週手填的數字？')) { localStorage.removeItem(exKey(exWeek)); renderExport(); } };
   $('exCopy').onclick = async () => {
     const m = exMailHtml(), html = m.intro + m.table;
     const txt = [`${md(m.p.from)}–${md(m.p.to)}招募進度回饋`, ['', ...EX_COLS.map(c => c[1].replace('<br>', ''))].join('\t'),

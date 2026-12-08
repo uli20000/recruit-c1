@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>中一區招募儀表板</title>
-<link rel="stylesheet" href="style.css?v=20261208a">
+<link rel="stylesheet" href="style.css?v=20261208b">
 </head>
 <body>
 <div id="login" class="login">
@@ -52,6 +52,7 @@
       <div class="dnav" id="dNav" hidden><button type="button" class="btn sm" id="dPrev">‹</button><span id="dLabel"></span><input type="date" id="dDate"><button type="button" class="btn sm" id="dNext">›</button><button type="button" class="btn sm ghost" id="dToday">今天</button></div>
       <div class="rowfull"><button class="btn primary" id="addCand">新增面試</button></div>
     </div>
+    <div class="card wkbox" id="wkBox"></div>
     <div class="tablewrap wide"><table class="grid" id="candTable"></table></div>
     <div class="cards" id="candCards"></div>
   </section>
@@ -71,10 +72,10 @@
   </section>
 <section id="tab-export" class="tab" hidden>
   <div class="bar"><div class="dnav" id="exWeek"></div><button type="button" class="btn sm ghost" id="exThis">本週</button><button type="button" class="btn sm ghost" id="exLast">上週</button></div>
-  <p class="period">面試、錄取從面試登錄自動算；白底格目前系統沒有，可直接點格子填（只存在這台電腦）</p>
+  <p class="period" id="exNote"></p>
   <div class="card expre" id="exMail"></div>
   <div class="tablewrap"><table class="grid extable" id="exTable"></table></div>
-  <div class="bar"><button type="button" class="btn primary" id="exCopy">複製（貼到郵件）</button><button type="button" class="btn" id="exCsv">下載 Excel</button><button type="button" class="btn ghost" id="exClear">清空本週手填</button></div>
+  <div class="bar"><button type="button" class="btn primary" id="exCopy">複製（貼到郵件）</button><button type="button" class="btn" id="exCsv">下載 Excel</button></div>
 </section>
 </div>
 
@@ -86,10 +87,10 @@
 <dialog id="candDlg"><form id="candForm" class="form" method="dialog"></form></dialog>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261208a"></script>
+<script src="config.js?v=20261208b"></script>
 <script>if(!window.RC_CONFIG.url)document.write('<script src="seed.js"><\/script>')</script>
-<script src="calc.js?v=20261208a"></script>
-<script src="data.js?v=20261208a"></script>
-<script src="app.js?v=20261208a"></script>
+<script src="calc.js?v=20261208b"></script>
+<script src="data.js?v=20261208b"></script>
+<script src="app.js?v=20261208b"></script>
 </body>
 </html>

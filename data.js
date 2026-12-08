@@ -44,7 +44,7 @@
     const d = demoDb();
     const f = x => allowed(x.store);
     return { stores: d.stores.filter(f), targets: d.targets.filter(f), candidates: d.candidates.filter(c => f(c) && !c.deleted),
-      monthly: d.monthly.filter(f), plans: d.plans.filter(f) };
+      monthly: d.monthly.filter(f), plans: d.plans.filter(f), weekly: (d.weekly || []).filter(f) };
   }
 
   async function saveCandidate(c) {
@@ -74,6 +74,14 @@
     demoSave(d);
   }
 
+  async function saveWeekly(w) {
+    if (!allowed(w.store)) throw new Error('不能填寫其他餐廳');
+    if (live) return rpc('rpc_rc_save_weekly', { p_store: session.store, p_pin: session.pin, p: w });
+    const d = demoDb();
+    d.weekly = (d.weekly || []).filter(x => !(x.store === w.store && x.week_start === w.week_start)).concat([w]);
+    demoSave(d);
+  }
+
   async function bench(p) {
     if (live) return rpc('rpc_rc_bench', { p_store: session.store, p_pin: session.pin, p: p || null });
     const d = demoDb(); d.bench = d.bench || [];
@@ -81,6 +89,6 @@
     return d.bench;
   }
 
-  window.RcData = { bench, live, login, load, saveCandidate, saveMonthly, savePlan, session: () => session,
+  window.RcData = { bench, live, login, load, saveCandidate, saveMonthly, savePlan, saveWeekly, session: () => session,
     logout: () => { session = null; }, resetDemo: () => localStorage.removeItem(LS) };
 })();
