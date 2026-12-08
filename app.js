@@ -33,7 +33,7 @@
     const t = C.today();
     data = await D.load(C.addMonths(t, -3), C.monthEnd(C.addMonths(t, 3)));
     const s = D.session();
-    $('benchTab').hidden = !s.admin;
+    $('benchTab').hidden = !s.admin; $('exportTab').hidden = !s.admin;
     $('whoName').textContent = s.admin ? '區主管' : storeName(s.store);
   }
 
@@ -119,7 +119,7 @@
   ['moStore', 'moMonth'].forEach(id => $(id).addEventListener('change', renderMonthly));
   ['plStore', 'plMonth'].forEach(id => $(id).addEventListener('change', renderPlan));
 
-  function renderAll() { renderRemind(); renderDash(); renderDaily(); renderMonthly(); renderPlan(); if (D.session().admin) renderBench(); }
+  function renderAll() { renderRemind(); renderDash(); renderDaily(); renderMonthly(); renderPlan(); if (D.session().admin) { renderBench(); renderExport(); } }
 
   // ---------- 已填／未填餐廳 ----------
   function renderStatus(boxId, pickerId, isDone) {
@@ -410,4 +410,89 @@
     f.oninput = show; show();
     f.onsubmit = e => { e.preventDefault(); save(() => D.savePlan(read()), '計畫已儲存'); };
   }
+
+  // ---------- 每週匯出（給 RGM 的招募進度回饋） ----------
+  const EX_AC = ['Chance', 'Renee', 'Abby', 'Avery', 'Jewel']; // 振和、瑞雯、佩芬、嘉文、靜琪
+  const EX_COLS = [
+    ['src_apply', '主動應徵', 'res', 1], ['src_bank', '人力銀行<br>配對履歷', 'res', 1], ['src_search', '搜尋履歷', 'res', 1],
+    ['src_refer', '員工介紹<br>店頭海報', 'res', 1], ['src_app', '小雞上工<br>APP', 'res', 1], ['src_foreign', '外籍生<br>履歷', 'resf', 1],
+    ['interview', '當週實際<br>面試人數', 'iv', 0], ['hired', '當週實際<br>錄取人數', 'iv', 0], ['hired_foreign', '外籍生<br>錄取人數', 'ivf', 1],
+    ['resign', '離職人數', 'trk', 1],
+  ];
+  let exWeek = null;
+  const exKey = w => 'rc-export-' + w;
+  const exManual = w => { try { return JSON.parse(localStorage.getItem(exKey(w))) || {}; } catch (e) { return {}; } };
+  const md = d => `${+d.slice(5, 7)}/${+d.slice(8)}`;
+  function exRows() {
+    const p = C.range('week', exWeek), man = exManual(exWeek);
+    const areas = [...new Set(EX_AC.concat(data.stores.map(s => s.ac).filter(Boolean)))].filter(a => data.stores.some(s => s.ac === a));
+    const rows = areas.map(ac => {
+      const st = data.stores.filter(s => s.ac === ac).map(s => s.store);
+      const rgm = (data.stores.find(s => s.ac === ac) || {}).rgm || ac;
+      const iv = data.candidates.filter(c => st.includes(c.store) && c.interview_date && c.interview_date >= p.from && c.interview_date <= p.to);
+      const r = { ac, label: (rgm.length === 3 ? rgm.slice(1) : rgm) + '區', interview: iv.length, hired: iv.filter(c => c.result === '錄取').length };
+      for (const [k, , , m] of EX_COLS) if (m) { const v = (man[ac] || {})[k]; r[k] = v === undefined || v === '' ? null : Number(v); }
+      return r;
+    });
+    const tot = { label: '合計' };
+    for (const [k] of EX_COLS) { const v = rows.map(r => r[k]).filter(x => x !== null); tot[k] = v.length ? v.reduce((a, b) => a + b, 0) : null; }
+    return { p, rows, tot };
+  }
+  const exHead = p => `${p.from.slice(5, 7)}${p.from.slice(8)}–${p.to.slice(5, 7)}${p.to.slice(8)}`;
+  // 郵件用：全部 inline 樣式，貼到 Outlook／Gmail 保留顏色
+  function exMailHtml() {
+    const { p, rows, tot } = exRows();
+    const bd = 'border:1px solid #999;padding:4px 10px;text-align:center;font-family:PingFang TC,Microsoft JhengHei,sans-serif;font-size:15px;';
+    const bg = { res: '#fff', resf: '#e2efda', iv: '#fff', ivf: '#e2efda', trk: '#ffff00' };
+    const v = x => (x === null ? '' : x);
+    const head = `<tr><th rowspan="2" style="${bd}background:#c5d9ef">${exHead(p)}</th><th colspan="6" style="${bd}background:#f8cbd3;color:#c00000">履歷數</th>`
+      + `<th colspan="3" style="${bd}background:#d9dde4">面試/錄取紀錄</th><th style="${bd}background:#d4e8c4">追蹤</th></tr>`
+      + `<tr>${EX_COLS.map(c => `<th style="${bd}background:${bg[c[2]]}">${c[1]}</th>`).join('')}</tr>`;
+    const body = rows.map(r => `<tr><td style="${bd}font-weight:bold">${esc(r.label)}</td>${EX_COLS.map(c => `<td style="${bd}">${v(r[c[0]])}</td>`).join('')}</tr>`).join('')
+      + `<tr><td style="${bd}font-weight:bold;color:#c00000">合計</td>${EX_COLS.map(c => `<td style="${bd}font-weight:bold;color:#c00000">${v(tot[c[0]])}</td>`).join('')}</tr>`;
+    const intro = `<p style="font-size:16px">Dear RGM</p><p style="font-size:16px"><b>${md(p.from)}–${md(p.to)}招募進度回饋如下:</b></p>`
+      + `<ol style="font-size:16px"><li>中一區本週錄取人數${v(tot.hired)}人，離職人數${tot.resign === null ? '＿' : tot.resign}人</li><li>為確保各位努力面試及錄取名單順利加保，請AC協助追蹤錄取人員報到進度</li></ol>`;
+    return { intro, table: `<table style="border-collapse:collapse">${head}${body}</table>`, rows, tot, p };
+  }
+  function renderExport() {
+    if (!exWeek) exWeek = C.weekStart(C.addDays(C.today(), -7));
+    const nav = $('exWeek'), min = C.weekStart(C.addMonths(C.today(), -3)), max = C.weekStart(C.today());
+    nav.innerHTML = `<button type="button" class="btn sm" data-d="-1" ${exWeek <= min ? 'disabled' : ''}>‹</button><span>${C.label('week', exWeek)}</span><button type="button" class="btn sm" data-d="1" ${exWeek >= max ? 'disabled' : ''}>›</button>`;
+    const m = exMailHtml();
+    $('exMail').innerHTML = m.intro;
+    const cls = { res: 'm', resf: 'm f', iv: 'auto', ivf: 'm f', trk: 'm y' };
+    $('exTable').innerHTML = `<thead><tr><th rowspan="2" class="l">${exHead(m.p)}</th><th colspan="6" class="hres">履歷數</th><th colspan="3" class="hiv">面試/錄取紀錄</th><th class="htrk">追蹤</th></tr>`
+      + `<tr>${EX_COLS.map(c => `<th class="${cls[c[2]]}">${c[1]}</th>`).join('')}</tr></thead><tbody>`
+      + m.rows.map(r => `<tr><td class="l"><b>${esc(r.label)}</b></td>${EX_COLS.map(c => c[3]
+        ? `<td class="num ${cls[c[2]]}"><input inputmode="numeric" data-ac="${esc(r.ac)}" data-k="${c[0]}" value="${r[c[0]] === null ? '' : r[c[0]]}"></td>`
+        : `<td class="num auto">${r[c[0]]}</td>`).join('')}</tr>`).join('')
+      + `<tr class="tot"><td class="l">合計</td>${EX_COLS.map(c => `<td class="num">${m.tot[c[0]] === null ? '—' : m.tot[c[0]]}</td>`).join('')}</tr></tbody>`;
+  }
+  $('exWeek').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b || b.disabled) return; exWeek = C.addDays(exWeek, 7 * b.dataset.d); renderExport(); });
+  $('exThis').onclick = () => { exWeek = C.weekStart(C.today()); renderExport(); };
+  $('exLast').onclick = () => { exWeek = C.weekStart(C.addDays(C.today(), -7)); renderExport(); };
+  $('exTable').addEventListener('change', e => {
+    const i = e.target.closest('input'); if (!i) return;
+    const man = exManual(exWeek); man[i.dataset.ac] = man[i.dataset.ac] || {};
+    const v = i.value.replace(/[^\d]/g, ''); man[i.dataset.ac][i.dataset.k] = v;
+    localStorage.setItem(exKey(exWeek), JSON.stringify(man)); renderExport();
+  });
+  $('exClear').onclick = () => { if (confirm('清空這一週手填的數字？')) { localStorage.removeItem(exKey(exWeek)); renderExport(); } };
+  $('exCopy').onclick = async () => {
+    const m = exMailHtml(), html = m.intro + m.table;
+    const txt = [`${md(m.p.from)}–${md(m.p.to)}招募進度回饋`, ['', ...EX_COLS.map(c => c[1].replace('<br>', ''))].join('\t'),
+      ...m.rows.concat([m.tot]).map(r => [r.label, ...EX_COLS.map(c => r[c[0]] === null ? '' : r[c[0]])].join('\t'))].join('\n');
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([txt], { type: 'text/plain' }) })]);
+      toast('已複製，到郵件貼上即可');
+    } catch (e) { toast('複製失敗：' + e.message); }
+  };
+  $('exCsv').onclick = () => {
+    const m = exMailHtml();
+    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body>${m.table}</body></html>`;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + html], { type: 'application/vnd.ms-excel' }));
+    a.download = `W${String(C.week(m.p.from)).padStart(2, '0')}_招募進度_${exHead(m.p)}.xls`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
 })();
