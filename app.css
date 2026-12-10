@@ -83,7 +83,7 @@ html:has(#login:not([hidden])),body:has(#login:not([hidden])){overflow:hidden;ov
 
 /* 已填／未填 */
 .status{max-width:1100px;margin:0 auto 12px;display:grid;gap:6px}
-.status .st{padding:0;gap:0}
+.status .st{display:block;width:100%;padding:0}
 .sthead{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border:0;padding:10px 14px;font:inherit;cursor:pointer;color:inherit}
 .sthead span{font-size:13px;color:var(--color-text-muted)}
 .status .todo b{color:var(--color-warning)}.status .done b{color:var(--color-success)}
@@ -108,7 +108,7 @@ html:has(#login:not([hidden])),body:has(#login:not([hidden])){overflow:hidden;ov
 .docs{display:flex;flex-wrap:wrap;gap:6px}
 .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
 .actions .btn-danger{margin-right:auto}
-.mgroup{margin-bottom:10px}.mgroup h4{margin:0 0 6px;font-size:14px}
+.mgroup{margin-bottom:14px}.mgroup h4{margin:0 0 8px;font-size:15px;font-weight:700;color:var(--color-text-strong);border-left:4px solid var(--kfc-red);padding-left:8px}
 #tab-monthly .card,#tab-plan .card{max-width:900px;margin:0 auto 12px}
 small.hint{display:block;margin-top:4px}
 #candDlg,#benchDlg{width:min(780px,96vw)}
@@ -165,5 +165,18 @@ small.hint{display:block;margin-top:4px}
   .dnav{width:100%;justify-content:center}
   .dnav span{min-width:0;flex:1}
   .login-card{padding:28px 20px 20px}
-  #tab-export .tablewrap{overflow-x:auto}
+  #tab-export .tablewrap{overflow:hidden}
+  .extable{table-layout:fixed;width:100%}
+  .extable .table-heading,.extable .table-cell{padding:4px 1px!important;font-size:10px!important;white-space:normal}
+  .extable tr:first-child .table-heading:first-child,.extable .table-cell:first-child{width:46px}
+  .extable .table-cell.num{font-size:13px!important}
+  #benchTable .table-heading,#benchTable .table-cell{white-space:normal;font-size:12px;padding:6px 3px}
+  .form .fgrid>*{min-width:0}
+  .form .field{white-space:normal}
+  .shifts{table-layout:fixed;width:100%}
+  .shifts .table-heading,.shifts .table-cell{padding:4px 1px;font-size:11px;letter-spacing:0;white-space:nowrap}
+  .shifts tr>:first-child{width:72px;white-space:normal}
+  .shifts .input{min-width:0;width:100%;padding-left:4px;padding-right:4px}
 }
+#tab-bench{max-width:1440px;margin:0 auto;padding:0 24px 56px}
+@media (max-width:760px){#tab-bench{padding:0 12px 40px}#tab-bench .tablewrap{overflow-x:auto}}

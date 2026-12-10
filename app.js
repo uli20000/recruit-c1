@@ -173,7 +173,7 @@
   function openBench(b) {
     const f = $('benchForm'), cols = BK[b.kind];
     const fld = ([k, l]) => k === 'grade' ? `<label>${l}${chips('grade', ['ARGM', 'AM', 'AAM'], b.grade, true)}</label>` : `<label>${l}<input name="${k}" value="${esc(b[k] || '')}"></label>`;
-    f.innerHTML = `<h3>${b.id ? '編輯' : '新增'} ${esc(b.kind)}</h3><div class="fgrid">
+    f.innerHTML = `<h3 class="dialog-title">${b.id ? '編輯' : '新增'} ${esc(b.kind)}</h3><div class="fgrid">
       <label>區域<input name="area" value="${esc(b.area || '')}"></label><label>餐廳<input name="store" value="${esc(b.store || '')}"></label>
       <label>姓名<input name="name" value="${esc(b.name || '')}" required></label>${cols.map(fld).join('')}
       <label class="wide">備註<input name="note" value="${esc(b.note || '')}"></label></div>
