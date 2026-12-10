@@ -40,13 +40,13 @@
   const pick = id => $(id).dataset.v || '';
   function setPicker(el, items, v) {
     el.dataset.v = v;
-    el.innerHTML = items.map(([val, label]) => `<button type="button" data-v="${esc(val)}" class="${String(val) === String(v) ? 'on' : ''}">${esc(label)}</button>`).join('');
+    el.innerHTML = items.map(([val, label]) => `<button type="button" data-v="${esc(val)}" class="chip${String(val) === String(v) ? ' on' : ''}">${esc(label)}</button>`).join('');
   }
   // 月份前後切換（與後台相同），min/max 為可選範圍
   function monthNav(el, min, max, v) {
     const draw = () => {
       const m = el.dataset.v + '-01';
-      el.innerHTML = `<button type="button" class="btn sm" data-d="-1" ${el.dataset.v <= min ? 'disabled' : ''}>‹</button><span>${C.label('month', m)}</span><button type="button" class="btn sm" data-d="1" ${el.dataset.v >= max ? 'disabled' : ''}>›</button>`;
+      el.innerHTML = `<button type="button" class="btn btn-sm btn-square" aria-label="上一個" data-d="-1" ${el.dataset.v <= min ? 'disabled' : ''}>${MI.chevronLeft}</button><span>${C.label('month', m)}</span><button type="button" class="btn btn-sm btn-square" aria-label="下一個" data-d="1" ${el.dataset.v >= max ? 'disabled' : ''}>${MI.chevronRight}</button>`;
     };
     el.dataset.v = v; draw();
     el.onclick = e => {
@@ -63,10 +63,10 @@
       const list = data.stores.filter(s => (s.ac || '其他') === ac);
       el.dataset.v = store; el.dataset.ac = ac;
       const cur = data.stores.find(s => s.store === store) || {};
-      el.innerHTML = `<button type="button" class="storebtn${open ? ' open' : ''}"><b>${esc(cur.name || '—')}</b><small>${esc(cur.ac || '')}</small><span>${open ? '收合' : '換店'}</span></button>`
-        + `<div class="spanel"${open ? '' : ' hidden'}>`
-        + (acs.length > 1 ? `<div class="chips acrow">${acs.map(a => `<button type="button" data-v="${esc(a)}" class="${a === ac ? 'on' : ''}">${esc(a)}</button>`).join('')}</div>` : '')
-        + `<div class="chips storerow">${list.map(s => `<button type="button" data-v="${esc(s.store)}" class="${s.store === store ? 'on' : ''}">${esc(s.name)}</button>`).join('')}</div></div>`;
+      el.innerHTML = `<button type="button" class="btn storebtn${open ? ' open' : ''}"><b>${esc(cur.name || '—')}</b><small>${esc(cur.ac || '')}</small><span>${open ? '收合' : '換店'}</span></button>`
+        + `<div class="card spanel"${open ? '' : ' hidden'}>`
+        + (acs.length > 1 ? `<div class="chips acrow">${acs.map(a => `<button type="button" data-v="${esc(a)}" class="chip${a === ac ? ' on' : ''}">${esc(a)}</button>`).join('')}</div>` : '')
+        + `<div class="chips storerow">${list.map(s => `<button type="button" data-v="${esc(s.store)}" class="chip${s.store === store ? ' on' : ''}">${esc(s.name)}</button>`).join('')}</div></div>`;
     };
     const first = data.stores.find(s => (s.ac || '其他') === acs[0]);
     draw(acs[0], first ? first.store : '');
@@ -126,10 +126,10 @@
     const box = $(boxId);
     if (data.stores.length < 2) { box.innerHTML = ''; return; }
     const done = data.stores.filter(isDone), todo = data.stores.filter(s => !isDone(s));
-    const names = list => list.map(s => `<button type="button" data-st="${esc(s.store)}">${esc(s.name)}</button>`).join('');
+    const names = list => list.map(s => `<button type="button" class="chip chip-sm" data-st="${esc(s.store)}">${esc(s.name)}</button>`).join('');
     // 預設收合，只顯示家數；點了才展開店名
     const open = box.dataset.open || '';
-    const row = (cls, key, label, list) => `<div class="st ${cls}"><button type="button" class="sthead" data-k="${key}"><b>${label} ${list.length} 家</b><span>${list.length ? (open === key ? '收合' : '看名單') : ''}</span></button>${open === key && list.length ? `<div class="stlist">${names(list)}</div>` : ''}</div>`;
+    const row = (cls, key, label, list) => `<div class="card st ${cls}"><button type="button" class="sthead" data-k="${key}"><b>${label} ${list.length} 家</b><span>${list.length ? (open === key ? '收合' : '看名單') : ''}</span></button>${open === key && list.length ? `<div class="stlist">${names(list)}</div>` : ''}</div>`;
     box.innerHTML = row('todo', 'todo', '未填', todo) + row('done', 'done', '已填', done);
     box.onclick = e => {
       const h = e.target.closest('.sthead'); if (h) { box.dataset.open = open === h.dataset.k ? '' : h.dataset.k; renderStatus(boxId, pickerId, isDone); return; }
@@ -147,7 +147,7 @@
     const item = (label, due, dueDay, missing) => {
       const done = missing === 0, late = !done && day > dueDay;
       const st = done ? '✓' : late ? (one ? '逾期' : `${missing} 家逾期`) : (one ? `${due} 前` : `${missing} 家未填　${due} 前`);
-      return `<span class="${done ? 'ok' : late ? 'late' : 'todo'}">${label}　${st}</span>`;
+      return `<span class="badge badge-lg badge-dot ${done ? 'badge-success' : late ? 'badge-danger' : 'badge-warning'}">${label}　${st}</span>`;
     };
     $('remind').innerHTML = item(`${+last.slice(5, 7)}月填報`, `${cm}/5`, 5, noMo) + item(`${+next.slice(5, 7)}月計畫`, `${cm}/20`, 20, noPl);
   }
@@ -165,7 +165,7 @@
     const cols = BK[benchKind], list = bench.filter(b => b.kind === benchKind);
     $('benchTable').innerHTML = `<thead><tr><th>區域</th><th>餐廳</th><th class="l">姓名</th>${cols.map(c => `<th>${c[1]}</th>`).join('')}<th>備註</th><th></th></tr></thead><tbody>`
       + (list.length ? list.map(b => `<tr><td>${esc(b.area || '—')}</td><td>${esc(b.store || '—')}</td><td class="l">${esc(b.name)}</td>${cols.map(c => `<td>${esc(b[c[0]] || '—')}</td>`).join('')}
-      <td>${esc(b.note || '')}</td><td><button class="btn ghost sm" data-bench="${esc(b.id)}">編輯</button></td></tr>`).join('') : `<tr><td colspan="${cols.length + 5}" class="empty">尚無資料</td></tr>`) + '</tbody>';
+      <td>${esc(b.note || '')}</td><td><button class="btn btn-quiet btn-sm" data-bench="${esc(b.id)}">編輯</button></td></tr>`).join('') : `<tr><td colspan="${cols.length + 5}" class="empty">尚無資料</td></tr>`) + '</tbody>';
   }
   $('benchKind').addEventListener('change', () => { benchKind = pick('benchKind'); renderBench(); });
   $('benchTable').addEventListener('click', e => { const b = e.target.closest('[data-bench]'); if (b) openBench(bench.find(x => x.id === b.dataset.bench)); });
@@ -177,7 +177,7 @@
       <label>區域<input name="area" value="${esc(b.area || '')}"></label><label>餐廳<input name="store" value="${esc(b.store || '')}"></label>
       <label>姓名<input name="name" value="${esc(b.name || '')}" required></label>${cols.map(fld).join('')}
       <label class="wide">備註<input name="note" value="${esc(b.note || '')}"></label></div>
-      <div class="actions">${b.id ? '<button type="button" class="btn ghost danger" id="benchDel">刪除</button>' : ''}<button type="button" class="btn ghost" id="benchCancel">取消</button><button type="submit" class="btn primary">儲存</button></div>`;
+      <div class="actions">${b.id ? '<button type="button" class="btn btn-quiet btn-danger" id="benchDel">刪除</button>' : ''}<button type="button" class="btn btn-quiet" id="benchCancel">取消</button><button type="submit" class="btn btn-primary">儲存</button></div>`;
     const go = async row => { try { bench = await D.bench(row); renderBench(); toast('已儲存'); $('benchDlg').close(); } catch (e) { toast('失敗：' + e.message); } };
     f.onsubmit = e => { e.preventDefault(); go(Object.assign({}, b, Object.fromEntries(new FormData(f)))); };
     $('benchCancel').onclick = () => $('benchDlg').close();
@@ -200,7 +200,7 @@
 
     const k = [[ym(useMonth) + ' 缺人', all.remain, 'neg'], ['缺早班', all.am, 'neg'], ['缺晚班', all.pm, 'neg'], ['已面試', all.f.interviewed],
       ['待繳', all.pendingNow], ['已加保', all.f.insured], ['PT 配置率', all.ptRate, 'pct'], ['組長達成率', all.slRate, 'pct'], ['FT 配置率', all.ftRate, 'pct']];
-    $('kpis').innerHTML = k.map(([n, v, t]) => `<div class="kpi"><b class="${t === 'neg' && v > 0 ? 'neg' : ''}">${t === 'pct' ? pct(v) : fmt(v)}</b><span>${esc(n)}</span></div>`).join('');
+    $('kpis').innerHTML = k.map(([n, v, t]) => `<div class="card kpi stat"><p class="stat-label">${esc(n)}</p><div class="stat-row"><p class="stat-value ${t === 'neg' && v > 0 ? 'neg' : ''}">${t === 'pct' ? pct(v) : fmt(v)}</p></div></div>`).join('');
 
     const head = `<thead><tr><th rowspan="2" class="l">餐廳</th><th colspan="4">缺人（${esc(ym(useMonth))}）</th><th colspan="4">招募進度</th>
       <th colspan="5">PT（含組長）</th><th colspan="3">組長</th><th colspan="3">訓練員</th><th colspan="3">FT 月薪</th><th colspan="2">當月</th></tr>
@@ -224,7 +224,7 @@
     $('dashTable').innerHTML = head + '<tbody>' + body + '</tbody>';
     // 手機：一店一張卡，不用左右滑
     const cell = (n, v, neg) => `<div><b class="${neg ? 'neg' : ''}">${v}</b><span>${n}</span></div>`;
-    const card = (title, sub, r, cls) => `<article class="scard ${cls || ''}"><header><div><h4>${title}</h4>${sub ? `<small>${sub}</small>` : ''}</div>
+    const card = (title, sub, r, cls) => `<article class="card scard ${cls || ''}"><header><div><h4>${title}</h4>${sub ? `<small>${sub}</small>` : ''}</div>
       <div class="big ${r.remain > 0 ? 'neg' : ''}"><b>${fmt(r.remain)}</b><span>還差</span></div></header>
       <div class="sgrid">${cell('早班', fmt(r.am), r.am > 0)}${cell('晚班', fmt(r.pm), r.pm > 0)}${cell('已錄取', fmt(r.secured))}${cell('已面試', fmt(r.f.interviewed))}
       ${cell('待繳', fmt(r.pendingNow))}${cell('已加保', fmt(r.f.insured))}${cell('新進', fmt(r.newN))}${cell('離職', fmt(r.resignN))}
@@ -264,10 +264,10 @@
     $('candTable').innerHTML = head + '<tbody>' + (list.length ? list.map(c => `<tr>
       <td class="l">${esc(c.name || '—')}</td><td>${esc(c.phone || '—')}</td><td>${esc(c.interview_date || '—')}</td><td>${esc(c.emp_type)}</td>
       <td>${esc(shiftName(c.shift))}</td><td>${esc(c.channel || '—')}${c.foreign_student ? '・外籍生' : ''}</td><td>${esc(c.result || '—')}</td><td>${esc(c.start_date || '—')}</td><td>${docMark(c)}</td>
-      <td>${esc(c.outcome || '—')}</td><td><button class="btn ghost sm" data-edit="${esc(c.id)}">編輯</button></td></tr>`).join('')
+      <td>${esc(c.outcome || '—')}</td><td><button class="btn btn-quiet btn-sm" data-edit="${esc(c.id)}">編輯</button></td></tr>`).join('')
       : '<tr><td colspan="11" class="empty">尚無資料</td></tr>') + '</tbody>';
-    $('candCards').innerHTML = list.length ? list.map(c => `<article class="scard ccard" data-edit="${esc(c.id)}"><header><div><h4>${esc(c.name || '—')}</h4><small>${esc(c.phone || '')}</small></div>
-      <div class="tag ${c.result === '錄取' ? 'ok' : ''}">${esc(c.result || '未定')}</div></header>
+    $('candCards').innerHTML = list.length ? list.map(c => `<article class="card scard ccard" data-edit="${esc(c.id)}"><header><div><h4>${esc(c.name || '—')}</h4><small>${esc(c.phone || '')}</small></div>
+      <span class="badge ${c.result === '錄取' ? 'badge-success' : ''}">${esc(c.result || '未定')}</span></header>
       <div class="kv"><span>面試 ${esc(c.interview_date || '—')}</span><span>${esc(c.emp_type)}　${esc(shiftName(c.shift))}</span><span>生效 ${esc(c.start_date || '—')}</span>
       <span>${esc(c.channel || '來源未填')}${c.foreign_student ? '・外籍生' : ''}</span><span>資料 ${docMark(c)}</span><span>${esc(c.outcome || '—')}</span></div></article>`).join('') : '<p class="empty">尚無資料</p>';
   }
@@ -279,10 +279,10 @@
     const min = C.weekStart(C.addMonths(C.today(), -3)), max = C.weekStart(C.today());
     const cur = (data.weekly || []).find(w => w.store === s && w.week_start === wkWeek);
     const done = cur && cur.resign !== null && cur.resign !== undefined;
-    $('wkBox').innerHTML = `<h3>每週回饋<span class="tag ${done ? 'ok' : ''}">${done ? '已填' : '未填'}</span></h3>
-      <div class="wkrow"><div class="dnav"><button type="button" class="btn sm" data-w="-1" ${wkWeek <= min ? 'disabled' : ''}>‹</button><span>${C.label('week', wkWeek)}</span><button type="button" class="btn sm" data-w="1" ${wkWeek >= max ? 'disabled' : ''}>›</button></div>
-      <div class="stepper"><span>離職人數</span><button type="button" class="btn" data-s="-1">−</button><b id="wkNum">${done ? cur.resign : 0}</b><button type="button" class="btn" data-s="1">＋</button>
-      <button type="button" class="btn primary" id="wkSave">儲存</button></div></div>`;
+    $('wkBox').innerHTML = `<h3>每週回饋<span class="badge badge-dot ${done ? 'badge-success' : 'badge-warning'}">${done ? '已填' : '未填'}</span></h3>
+      <div class="wkrow"><div class="dnav"><button type="button" class="btn btn-sm btn-square" aria-label="上一週" data-w="-1" ${wkWeek <= min ? 'disabled' : ''}>${MI.chevronLeft}</button><span>${C.label('week', wkWeek)}</span><button type="button" class="btn btn-sm btn-square" aria-label="下一週" data-w="1" ${wkWeek >= max ? 'disabled' : ''}>${MI.chevronRight}</button></div>
+      <div class="wkstep"><span>離職人數</span><button type="button" class="btn btn-square" data-s="-1" aria-label="減一">${MI.minus}</button><b id="wkNum">${done ? cur.resign : 0}</b><button type="button" class="btn btn-square" data-s="1" aria-label="加一">${MI.plus}</button>
+      <button type="button" class="btn btn-primary" id="wkSave">儲存</button></div></div>`;
   }
   $('wkBox').addEventListener('click', e => {
     const w = e.target.closest('[data-w]'), st = e.target.closest('[data-s]');
@@ -298,15 +298,15 @@
     const items = list.map(x => (Array.isArray(x) ? x : [x, x]));
     const cur = v === null || v === undefined ? '' : String(v);
     return `<div class="chips" data-blank="${blank ? 1 : 0}" data-v="${esc(cur)}">${items.map(([val, label]) =>
-      `<button type="button" data-v="${esc(val)}" class="${cur === String(val) ? 'on' : ''}">${esc(label)}</button>`).join('')}</div><input type="hidden" name="${name}" value="${esc(cur)}">`;
+      `<button type="button" data-v="${esc(val)}" class="chip${cur === String(val) ? ' on' : ''}">${esc(label)}</button>`).join('')}</div><input type="hidden" name="${name}" value="${esc(cur)}">`;
   };
-  const toggle = (name, label, on) => `<div class="chips" data-blank="1" data-v="${on ? 'true' : ''}"><button type="button" data-v="true" class="${on ? 'on' : ''}">${label}</button></div><input type="hidden" name="${name}" value="${on ? 'true' : ''}">`;
+  const toggle = (name, label, on) => `<div class="chips" data-blank="1" data-v="${on ? 'true' : ''}"><button type="button" data-v="true" class="chip${on ? ' on' : ''}">${label}</button></div><input type="hidden" name="${name}" value="${on ? 'true' : ''}">`;
 
   function openCand(c) {
     const t = C.today();
     c = c || { store: pick('dailyStore'), entry_date: t, interview_date: t, emp_type: 'PT', result: null, outcome: '處理中' };
     const f = $('candForm');
-    f.innerHTML = `<h3>${c.id ? '編輯' : '新增'}面試・${esc(storeName(c.store))}</h3>
+    f.innerHTML = `<h3 class="dialog-title">${c.id ? '編輯' : '新增'}面試・${esc(storeName(c.store))}</h3>
       <div class="fgrid">
       <label>姓名<input name="name" value="${esc(c.name || '')}" maxlength="20" required></label>
       <label>電話<input name="phone" type="tel" value="${esc(c.phone || '')}" maxlength="20"></label>
@@ -321,8 +321,8 @@
       <label class="wide">後續結果${chips('outcome', ['處理中', '任職同意書已簽署', '未報到'], c.outcome || '處理中')}<small class="hint" id="signHint">三項資料都完成才能點「任職同意書已簽署」</small></label>
       <label class="wide">備註<input name="note" value="${esc(c.note || '')}" maxlength="100"></label>
       </div>
-      <div class="actions">${c.id ? '<button type="button" class="btn ghost danger" id="candDel">刪除</button>' : ''}
-      <button type="button" class="btn ghost" id="candCancel">取消</button><button type="submit" class="btn primary">儲存</button></div>`;
+      <div class="actions">${c.id ? '<button type="button" class="btn btn-quiet btn-danger" id="candDel">刪除</button>' : ''}
+      <button type="button" class="btn btn-quiet" id="candCancel">取消</button><button type="submit" class="btn btn-primary">儲存</button></div>`;
     f.onsubmit = async e => {
       e.preventDefault();
       const v = Object.fromEntries(new FormData(f));
@@ -381,7 +381,7 @@
       <div class="mgroup"><h4>當月異動</h4><div class="fgrid four">${inp('new_pt', 'PT 新進')}${inp('new_ft', 'FT 新進')}${inp('resign_pt', 'PT 離職')}${inp('resign_ft', 'FT 離職')}</div></div>
       <div class="fgrid"><label class="wide">缺口說明／支援狀況<input name="note" value="${esc(r.note || '')}" maxlength="200"></label></div>
       <p class="hint" id="moSum"></p>
-      <div class="actions"><button type="submit" class="btn primary">儲存</button></div>`;
+      <div class="actions"><button type="submit" class="btn btn-primary">儲存</button></div>`;
     const read = () => {
       const v = Object.fromEntries(new FormData(f));
       const row = { store: s, month: m, note: v.note || null };
@@ -414,9 +414,9 @@
     }
     const f = $('plForm');
     f.innerHTML = `<div class="fgrid">${PL.map(([k, l]) => `<label>${l}<input type="number" step="any" min="0" name="${k}" value="${p[k] == null ? '' : p[k]}"></label>`).join('')}</div>
-      <table class="mini shifts"><thead><tr><th></th>${SHF.map(x => `<th>${x[1]}</th>`).join('')}</tr></thead><tbody>
+      <table class="table table-compact mini shifts"><thead><tr><th></th>${SHF.map(x => `<th>${x[1]}</th>`).join('')}</tr></thead><tbody>
       ${SH.map(([k, l]) => `<tr><td>${l}</td>${SHF.map(([q]) => `<td><input type="number" step="any" name="${k}.${q}" value="${(p.shifts[k] || {})[q] == null ? '' : p.shifts[k][q]}"></td>`).join('')}</tr>`).join('')}
-      </tbody></table><div class="actions"><button type="submit" class="btn primary">儲存</button></div>`;
+      </tbody></table><div class="actions"><button type="submit" class="btn btn-primary">儲存</button></div>`;
     const read = () => {
       const v = Object.fromEntries(new FormData(f));
       const row = { store: s, plan_month: m, shifts: {} };
@@ -426,7 +426,7 @@
     };
     const show = () => {
       const r = C.planCalc(read());
-      $('plResult').innerHTML = `<h3>試算</h3><table class="mini"><thead><tr><th></th><th>需求人數</th><th>應招募</th></tr></thead><tbody>
+      $('plResult').innerHTML = `<h3>試算</h3><table class="table table-compact mini"><thead><tr><th></th><th>需求人數</th><th>應招募</th></tr></thead><tbody>
         ${SH.map(([k, l]) => `<tr><td>${l}</td>${td(r.need[k])}${td(r.recruit[k])}</tr>`).join('')}
         <tr class="tot"><td>合計（早＋晚）</td>${td(r.needTotal)}${td(r.recruitTotal)}</tr></tbody></table>
         <p class="hint">TC ${fmt(r.tc)}・服務組工時 ${fmt(r.hours)}</p>`;
@@ -486,7 +486,7 @@
   function renderExport() {
     if (!exWeek) exWeek = C.weekStart(C.addDays(C.today(), -7));
     const nav = $('exWeek'), min = C.weekStart(C.addMonths(C.today(), -3)), max = C.weekStart(C.today());
-    nav.innerHTML = `<button type="button" class="btn sm" data-d="-1" ${exWeek <= min ? 'disabled' : ''}>‹</button><span>${C.label('week', exWeek)}</span><button type="button" class="btn sm" data-d="1" ${exWeek >= max ? 'disabled' : ''}>›</button>`;
+    nav.innerHTML = `<button type="button" class="btn btn-sm btn-square" aria-label="上一個" data-d="-1" ${exWeek <= min ? 'disabled' : ''}>${MI.chevronLeft}</button><span>${C.label('week', exWeek)}</span><button type="button" class="btn btn-sm btn-square" aria-label="下一個" data-d="1" ${exWeek >= max ? 'disabled' : ''}>${MI.chevronRight}</button>`;
     const m = exMailHtml();
     $('exNote').textContent = `全部從面試登錄與每週回饋自動算（依面試日期）。離職人數已回饋 ${m.filled}／${m.nStores} 家`;
     $('exMail').innerHTML = m.intro;

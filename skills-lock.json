@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "master-ui": {
+      "commit": "f3007b3309e925c244a5012ab6ca50afeaf04fcb",
+      "computedHash": "1550f5f01f95a7d38b103d032f95f0d2a8ac001dda3ae59baf326c3a656d81da",
+      "skillPath": "skills/master-ui/SKILL.md",
+      "source": "master-co/ui",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

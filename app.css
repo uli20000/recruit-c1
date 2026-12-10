@@ -1,0 +1,169 @@
+/* 招募儀表板：Master UI 2.3.3（預編譯 standalone.css）＋ KFC 紅主題。
+   元件外觀交給 Master UI；這份只放 KFC 主題變數與版面（排列、間距、手機）。 */
+
+/* ===== KFC 主題（覆寫 Master UI 的主題變數） ===== */
+:root{
+  --kfc-red:#c8102e; --kfc-red-hi:#e0213f; --kfc-red-lo:#a50d26; --kfc-red-press:#8e0b20;
+  --color-ink-high:var(--kfc-red-hi);
+  --color-ink-low:var(--kfc-red);
+  --color-ink-high-hover:#ea2d4a;
+  --color-ink-low-hover:#b30e29;
+  --color-ink-pressed:var(--kfc-red-press);
+  --color-ink-edge:var(--kfc-red-lo);
+  --color-focus:var(--kfc-red);
+  --color-success:oklch(52% .17 150);
+  --color-warning:oklch(64% .18 62);
+  --color-danger:oklch(54% .21 25);
+  --color-surface-base:#f4f0e8;
+  --color-text-strong:#242424;
+}
+.btn-primary,.btn-primary:hover,.btn-primary:active{color:#fff}
+.switch:checked{background:var(--kfc-red)}
+/* 選到的篩選鈕（chip）：KFC 紅 */
+.chip{cursor:pointer;font:inherit}
+.chip[aria-pressed=true]{background:var(--kfc-red);color:#fff;box-shadow:none}
+/* KFC 紅表頭 */
+.table thead .table-heading{background:var(--kfc-red);color:#fff;font-weight:700;border:0;box-shadow:none;text-align:center}
+.table thead tr:first-child .table-heading:first-child{border-top-left-radius:8px}
+.table thead tr:first-child .table-heading:last-child{border-top-right-radius:8px}
+.table thead tr + tr .table-heading{background:var(--kfc-red-lo)}
+.table .table-cell{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.table .l{text-align:left}
+.table tr.sub .table-cell{background:#f6f1e6;font-weight:700}
+.table tr.tot .table-cell{background:#fbe7ea;font-weight:800;color:var(--kfc-red-lo)}
+.neg{color:var(--kfc-red)!important}.pos{color:var(--color-success)!important}
+.stat-value{font-weight:700}
+.kpi:first-child .stat-value{color:var(--kfc-red)}
+
+/* ===== 版面 ===== */
+[hidden]{display:none!important}
+body{margin:0;background:var(--color-surface-base);font-size:15px}
+.empty,.period,.demo,.hint{color:var(--color-text-muted)}
+.empty{text-align:center}
+
+/* 登入 */
+.login{position:fixed;inset:0;overflow:auto;overscroll-behavior:none;display:grid;place-items:center;padding:16px}
+html:has(#login:not([hidden])),body:has(#login:not([hidden])){overflow:hidden;overscroll-behavior:none}
+.login-card{width:100%;max-width:400px;padding:36px 32px 24px}
+.login-card form{display:grid;gap:16px}
+.lg-head{display:grid;justify-items:center;gap:6px;text-align:center}
+.lg-mark{width:44px;height:44px;border-radius:12px;background:var(--kfc-red)}
+.lg-head h1{margin:6px 0 0;font-size:24px;letter-spacing:.18em;color:var(--color-text-strong)}
+.lg-head p{margin:0;color:var(--color-text-muted);letter-spacing:.2em}
+.lg-btn{width:100%}
+.msg{color:var(--kfc-red);margin:0;min-height:1.2em;text-align:center}
+.demo{font-size:13px;margin:0;text-align:center}
+
+/* 頁首與分頁 */
+#app{max-width:1440px;margin:0 auto;padding:0 24px 56px}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px 0 12px;background:color-mix(in oklab,var(--color-surface-base) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.top h1{margin:0;font-size:21px;letter-spacing:.18em;color:var(--color-text-strong);border-left:6px solid var(--kfc-red);padding-left:12px}
+.who{position:absolute;right:0;display:flex;gap:8px;align-items:center;color:var(--color-text-muted);white-space:nowrap}
+#tabs{justify-content:center;margin-bottom:16px}
+.remind{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 16px}
+
+/* 工具列 */
+.bar{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;align-items:center;margin-bottom:12px}
+.bar .chips,.picker{flex-basis:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.dnav{display:inline-flex;align-items:center;gap:6px}
+.dnav span{min-width:150px;text-align:center;font-weight:600;color:var(--color-text-strong);white-space:nowrap}
+.dnav .input{width:auto}
+.inline{display:flex;gap:6px;align-items:center;font-weight:600;white-space:nowrap}
+.rowfull{flex-basis:100%;display:flex;justify-content:center}
+.period{text-align:center;margin:0 0 12px;font-weight:600}
+
+/* 選店 */
+.picker{display:grid;gap:8px;justify-items:center;width:100%}
+.storebtn{gap:10px}
+.storebtn small{color:var(--color-text-muted);font-weight:400}
+.storebtn span{color:var(--kfc-red);font-size:13px;border-left:1px solid var(--color-line-divider);padding-left:10px}
+.spanel{width:100%;max-width:1100px;display:grid;gap:10px;padding:14px}
+.picker .acrow{padding-bottom:10px;border-bottom:1px solid var(--color-line-divider)}
+
+/* 已填／未填 */
+.status{max-width:1100px;margin:0 auto 12px;display:grid;gap:6px}
+.status .st{padding:0;gap:0}
+.sthead{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border:0;padding:10px 14px;font:inherit;cursor:pointer;color:inherit}
+.sthead span{font-size:13px;color:var(--color-text-muted)}
+.status .todo b{color:var(--color-warning)}.status .done b{color:var(--color-success)}
+.stlist{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 12px}
+
+/* 數字卡 */
+.kpis{display:grid;grid-template-columns:repeat(9,1fr);gap:10px;margin-bottom:14px}
+.kpi{padding:16px 8px;text-align:center}
+.kpi .stat-row{justify-content:center}
+.kpi .stat-label{white-space:nowrap}
+
+/* 表格 */
+.tablewrap{margin-bottom:14px;padding:0;overflow:hidden}
+.table .l small{display:block;color:var(--color-text-muted);font-size:12px;font-weight:400}
+.cards{display:none}
+
+/* 表單與對話框 */
+.form .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:12px}
+.form .fgrid.four{grid-template-columns:repeat(4,1fr)}
+.form .wide{grid-column:1/-1}
+.form .chips{justify-content:flex-start}
+.docs{display:flex;flex-wrap:wrap;gap:6px}
+.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.actions .btn-danger{margin-right:auto}
+.mgroup{margin-bottom:10px}.mgroup h4{margin:0 0 6px;font-size:14px}
+#tab-monthly .card,#tab-plan .card{max-width:900px;margin:0 auto 12px}
+small.hint{display:block;margin-top:4px}
+#candDlg,#benchDlg{width:min(780px,96vw)}
+#candDlg>.form,#benchDlg>.form{padding:0 24px;overflow:auto;min-height:0}
+.dialog-title{margin:0 0 16px;font-size:18px;color:var(--color-text-strong)}
+
+/* 每週回饋 */
+.wkbox{margin-bottom:14px}
+.wkbox h3{display:flex;align-items:center;gap:10px;margin:0}
+.wkrow{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.wkstep{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.wkstep b{min-width:44px;text-align:center;font-size:24px;color:var(--color-text-strong)}
+
+/* 每週匯出 */
+.expre{margin-bottom:12px}.expre p{margin:0 0 6px}.expre ol{margin:4px 0 0;padding-left:22px}
+.extable .table-heading{line-height:1.3}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;background:var(--color-text-strong);color:#fff;padding:10px 18px;border-radius:10px;font-weight:600}
+
+/* ===== 窄螢幕與手機 ===== */
+@media (max-width:1360px){.table .table-cell,.table .table-heading{padding-left:6px;padding-right:6px;font-size:14px}}
+@media (max-width:1150px){.table .table-cell,.table .table-heading{padding-left:3px;padding-right:3px;font-size:13px}}
+@media (max-width:760px){
+  #app{padding:0 12px 40px}
+  .top{justify-content:space-between;padding:12px 0 10px}
+  .top h1{font-size:16px;letter-spacing:.12em}
+  .who{position:static;font-size:13px}
+  #tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;overflow:visible}
+  #tabs .tabs-item{font-size:12.5px;padding-left:0;padding-right:0;justify-content:center;text-align:center;white-space:normal;line-height:1.2;min-width:0}
+  .kpis{grid-template-columns:repeat(3,1fr);gap:8px}
+  .kpi{padding:10px 4px}
+  .kpi .stat-value{font-size:22px}
+  .kpi .stat-label{font-size:11px}
+  .tablewrap.wide{display:none}
+  .cards{display:grid;gap:10px}
+  .cgrp{margin:8px 2px 0;font-size:14px;color:var(--color-text-muted)}
+  .scard header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .scard h4{margin:0;font-size:16px;color:var(--color-text-strong)}
+  .scard small{color:var(--color-text-muted);font-size:12px}
+  .scard .big{text-align:center;line-height:1.1}
+  .scard .big b{display:block;font-size:26px;color:var(--color-text-strong)}
+  .scard .big.neg b{color:var(--kfc-red)}
+  .scard .big span{font-size:11px;color:var(--color-text-muted)}
+  .sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 4px;text-align:center;border-top:1px solid var(--color-line-divider);padding-top:10px}
+  .sgrid b{display:block;font-size:16px;color:var(--color-text-strong)}
+  .sgrid span{font-size:11px;color:var(--color-text-muted)}
+  .scard.sub{background:#f6f1e6}
+  .scard.tot{background:var(--kfc-red)}
+  .scard.tot h4,.scard.tot small,.scard.tot span,.scard.tot b,.scard.tot .neg{color:#fff!important}
+  .scard.tot .sgrid{border-color:rgba(255,255,255,.3)}
+  .ccard{cursor:pointer}
+  .ccard .kv{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--color-text-muted)}
+  .form .fgrid,.form .fgrid.four{grid-template-columns:1fr 1fr}
+  .dnav{width:100%;justify-content:center}
+  .dnav span{min-width:0;flex:1}
+  .login-card{padding:28px 20px 20px}
+  #tab-export .tablewrap{overflow-x:auto}
+}

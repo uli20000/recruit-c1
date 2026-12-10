@@ -1,0 +1,13 @@
+{
+  "name": "recruit-c1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "vendor": "node scripts/vendor.mjs",
+    "check:ui": "master-ui check --strict index.html"
+  },
+  "dependencies": {
+    "@master/icons": "1.0.7",
+    "@master/ui": "2.3.3"
+  }
+}
